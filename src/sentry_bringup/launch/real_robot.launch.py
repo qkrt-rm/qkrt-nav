@@ -92,6 +92,26 @@ def generate_launch_description():
         description="Launch RViz for visualization"
     )
 
+    record = LaunchConfiguration("record")
+    record_arg = DeclareLaunchArgument(
+        "record",
+        default_value="false",
+        description="Record a ros2 bag for this run."
+    )
+
+    record_config = LaunchConfiguration("record_config")
+    record_config_arg = DeclareLaunchArgument(
+        "record_config",
+        default_value="real",
+        description="Replay topic profile: replay/config/<record_config>.yaml"
+    )
+
+    recorder = IncludeLaunchDescription(
+        os.path.join(get_package_share_directory("replay"), "launch", "record.launch.py"),
+        launch_arguments={'config': record_config}.items(),
+        condition=IfCondition(record)
+    )
+
     # AMCL seeding: seed a known start pose at boot and skip the global scatter.
     # These default to the map origin (0,0,0) which is almost certainly NOT where the
     # robot physically starts — set initial_pose_x/y/yaw to the robot's real start spot
@@ -140,12 +160,6 @@ def generate_launch_description():
         condition=IfCondition(use_joint_state_publisher),
     )
 
-    # Comm hub - MCB communication (publishes /odom, /imu, subscribes /cmd_vel_rotated)
-    # No name= here: comm_hub's executable creates three nodes (nav_subscriber,
-    # odom_publisher, aim_subscriber). A name= forces a blanket __node remap that
-    # renames ALL THREE to the same name, which collides in the ROS graph
-    # ("Publisher already registered for provided node name") and shows up as
-    # multiple identical /comm_hub entries. Let each keep its own name.
     comm_hub = Node(
         package='sentry_communication',
         executable='comm_hub',
@@ -173,25 +187,6 @@ def generate_launch_description():
             'gimbal_joint_name': 'gimbal_joint',
         }]
     )
-
-    # LiDARs
-    # laser_driver_1 = Node(
-    #     package="rplidar_ros",
-    #     executable="rplidar_node",
-    #     name="rplidar_node_1",
-    #     parameters=[os.path.join(pkg_bringup, "config", "rplidar_a1_1.yaml")],
-    #     remappings=[("/scan", "/scan_left")], 
-    #     output="screen"
-    # )
-
-    # laser_driver_2 = Node(
-    #     package="rplidar_ros",
-    #     executable="rplidar_node",
-    #     name="rplidar_node_2",
-    #     parameters=[os.path.join(pkg_bringup, "config", "rplidar_a1_2.yaml")],
-    #     remappings=[("/scan", "/scan_right")],
-    #     output="screen"
-    # )
 
     laser_driver_1 = Node(
         package='ldlidar_ros2',
@@ -310,6 +305,9 @@ def generate_launch_description():
         initial_pose_x_arg,
         initial_pose_y_arg,
         initial_pose_yaw_arg,
+        record_arg,
+        record_config_arg,
+        recorder,
         # Robot description
         robot_state_publisher,
         #joint_state_publisher,

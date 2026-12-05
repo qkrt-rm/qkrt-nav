@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>replay</name>
+  <version>0.0.0</version>
+  <description>Record bags with standard topic profiles and open them in Foxglove</description>
+  <maintainer email="noah.ginzburg@gmail.com">noah</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- open_bag node (src/replay.cpp) -->
+  <depend>rclcpp</depend>
+
+  <!-- record.launch.py -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>ros2bag</exec_depend>
+  <exec_depend>rosbag2_storage_mcap</exec_depend>  <!-- records with -s mcap -->
+
+  <!-- imu_calibration.py -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rosbag2_py</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-pandas</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+
+  <!-- bag_to_csv.py (pip package, rosdep installs it with pip) -->
+  <exec_depend>python3-rosbags-pip</exec_depend>
+
+  <!-- Not installable via rosdep: Foxglove desktop app (see docs/setup.md) -->
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

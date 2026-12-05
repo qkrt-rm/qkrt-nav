@@ -1,50 +1,82 @@
+# Comments provided by claude to edit all the fields since it's a lot.
+#
+# robot_localization EKF: fuses wheel odometry + IMU into one smooth estimate (/odometry/filtered).
+#
+# STATE ORDER used by every *_config list and both 15x15 matrices below:
+#    0 x     1 y      2 z        position (m)
+#    3 roll  4 pitch  5 yaw      orientation (rad)
+#    6 vx    7 vy     8 vz       linear velocity (m/s)
+#    9 vroll 10 vpitch 11 vyaw   angular velocity (rad/s)
+#   12 ax    13 ay    14 az      linear acceleration (m/s^2)
+#
+# TODO: double check this: local_localization.launch.py overrides some of these:
+#   sim  (use_sim_time:=true):  publish_tf false, odom0 /odom, imu0 /imu_comm_hub
+#   real (use_sim_time:=false): uses this file as-is
+
 ekf_filter_node:
   ros__parameters:
-    frequency: 40.0
-    two_d_mode: true
-    publish_tf: true
-    
+    frequency: 50.0          # how often the filter publishes an estimate (Hz)
+    two_d_mode: true         # flat-ground robot: ignore z, roll, pitch (and their velocities)
+    publish_tf: true         # publish odom -> base_link TF from the fused estimate
+
+    # Frames. world_frame = odom means this is a LOCAL (continuous, drifting) estimate;
+    # the map -> odom correction comes from SLAM/AMCL, not from this filter.
     map_frame: map
     odom_frame: odom
     base_link_frame: base_link
     world_frame: odom
-    
-    odom0: /odom
-    odom0_config: [false,  false,  false,
-                   false, false, true,
-                   true,  true,  false,
-                   false, false, true,
-                   false, false, false]
-    odom0_differential: false
-    odom0_relative: false
-    
 
+    # ---------------- Sensor 0: wheel odometry ----------------
+    odom0: /odom
+    # Which fields of /odom to fuse (true = use it). Same order as STATE ORDER above.
+    odom0_config: [false,  false,  false,    # x, y, z           (position: not used, it drifts)
+                   false, false, true,       # roll, pitch, yaw  (yaw: used)
+                   true,  true,  false,      # vx, vy, vz        (vx, vy: used; omni drive moves sideways)
+                   false, false, true,       # vroll, vpitch, vyaw (vyaw: used)
+                   false, false, false]      # ax, ay, az        (not used)
+    odom0_differential: false  # true = fuse the CHANGE between messages instead of absolute values
+    odom0_relative: false      # true = treat the first message as zero
+
+    # ---------------- Sensor 1: IMU ----------------
     imu0: /imu_base_compensated
-    imu0_config: [false, false, false,
-                  false, false, false,
-                  false, false, false,
-                  false, false, true,
-                  false, false, false]
+    # Only yaw rate is fused: the IMU reinforces/corrects how fast the robot is turning.
+    imu0_config: [false, false, false,       # x, y, z
+                  false, false, false,       # roll, pitch, yaw
+                  true, true, true,       # vx, vy, vz
+                  false, false, true,        # vroll, vpitch, vyaw  (vyaw: used)
+                  false, false, false]       # ax, ay, az
     imu0_differential: false
     imu0_relative: false
-    imu0_remove_gravitational_acceleration: false
-    
-    process_noise_covariance: [0.05,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.05,  0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.06,  0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.03,  0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.03,  0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.06,  0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.025,  0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.025,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.04,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.01,  0.0,   0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.01,  0.0,   0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.02,  0.0,   0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.01,  0.0,   0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.01,  0.0,
-                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.015]
-    
+    imu0_remove_gravitational_acceleration: false  # only matters if fusing ax/ay/az (we don't)
+
+    # How much the filter trusts each sensor comes from the COVARIANCE IN THE MESSAGES
+    # (imu angular_velocity_covariance, odom twist/pose covariance, set in comm_hub.py), not from this file.
+
+    # ---------------- Process noise ----------------
+    # How much the real state can change between updates in ways the motion model doesn't predict.
+    # Diagonal only matters (rows/columns follow STATE ORDER).
+    #   bigger value  -> filter follows new measurements faster, output noisier
+    #   smaller value -> output smoother, but lags behind real motion
+    # With two_d_mode, z/roll/pitch/vz/vroll/vpitch/az entries are ignored.
+    process_noise_covariance: [0.05,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # x
+                               0.0,   0.05,  0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # y
+                               0.0,   0.0,   0.06,  0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # z
+                               0.0,   0.0,   0.0,   0.03,  0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # roll
+                               0.0,   0.0,   0.0,   0.0,   0.03,  0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # pitch
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.06,  0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # yaw
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.025,  0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # vx  <- tuning 
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.025,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # vy  <- tuning
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.04,  0.0,   0.0,   0.0,   0.0,   0.0,   0.0,     # vz  <- tuning
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.01,  0.0,   0.0,   0.0,   0.0,   0.0,     # vroll
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.01,  0.0,   0.0,   0.0,   0.0,     # vpitch
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.02,  0.0,   0.0,   0.0,     # vyaw  <- turning responsiveness
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.01,  0.0,   0.0,     # ax
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.01,  0.0,     # ay
+                               0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.0,    0.0,    0.0,   0.0,   0.0,   0.0,   0.0,   0.0,   0.015]   # az
+
+    # ---------------- Initial uncertainty ----------------
+    # How unsure the filter is about each state at startup (same order).
+    # 1e-9 = "very sure": starts at zero (origin, not moving), which is true for odom at boot.
     initial_estimate_covariance: [1e-9, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
                                   0.0,  1e-9, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
                                   0.0,  0.0,  1e-9, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,

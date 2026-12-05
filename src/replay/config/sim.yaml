@@ -1,0 +1,57 @@
+# sim.yaml: Gazebo sim. Covers SLAM and AMCL runs, path debugging, Foxglove viz
+topics:
+  # --- core: time, transforms, robot model ---
+  - /clock
+  - /tf
+  - /tf_static
+  - /robot_description
+  - /joint_states
+
+  # --- sensors ---
+  - /scan
+  - /scan_left
+  - /scan_right
+  - /imu
+
+  # --- odometry / state estimate ---
+  - /odom
+  - /odometry/filtered
+
+  # --- map (published by slam_toolbox OR map_server) ---
+  - /map
+  - /map_metadata
+
+  # --- SLAM (slam_toolbox) ---
+  - /pose                              # slam_toolbox's pose estimate
+  - /slam_toolbox/graph_visualization  # pose graph + loop closures
+  - /slam_toolbox/scan_visualization   # scans as SLAM matched them
+
+  # --- AMCL ---
+  - /amcl_pose        # AMCL's pose estimate (not in your current list, appears when AMCL runs)
+  - /particle_cloud   # spread of particles = localization confidence
+  - /initialpose      # when you set the pose in RViz/Foxglove
+
+  # --- path debugging ---
+  - /goal_pose
+  - /waypoints
+  - /unsmoothed_plan  # raw planner output
+  - /plan             # global plan
+  - /plan_smoothed    # after smoother
+  - /local_plan       # controller's short-horizon path
+  - /cmd_vel          # what the controller actually commanded
+  - /speed_limit
+  - /behavior_tree_log  # when (add only if it exists)
+
+  # --- costmaps + footprint (why the planner went where it did) ---
+  - /global_costmap/costmap
+  - /local_costmap/costmap
+  - /global_costmap/published_footprint
+  - /local_costmap/published_footprint
+  - /costmap_filter_info
+
+  # --- vision ---
+  - /apriltag_pose
+  - /sentry_vision/tag_detections
+
+  # --- logs ---
+  - /rosout

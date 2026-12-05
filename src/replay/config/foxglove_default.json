@@ -1,0 +1,254 @@
+{
+  "configById": {
+    "3D!o96q30": {
+      "topics": {
+        "/scan": {
+          "visible": true,
+          "colorField": "range",
+          "colorMode": "flat",
+          "colorMap": "turbo",
+          "pointSize": 7,
+          "gradient": [
+            "#0015ffff",
+            "#fd2300ff"
+          ],
+          "flatColor": "#ed8080ff"
+        },
+        "/scan_left": {
+          "visible": true,
+          "colorField": "intensity",
+          "colorMode": "flat",
+          "colorMap": "turbo",
+          "pointSize": 3,
+          "flatColor": "#a54de8ff"
+        },
+        "/scan_right": {
+          "visible": true,
+          "colorField": "intensity",
+          "colorMode": "flat",
+          "colorMap": "turbo",
+          "pointSize": 3,
+          "flatColor": "#80ed94ff"
+        },
+        "/slam_toolbox/scan_visualization": {
+          "visible": true
+        },
+        "/slam_toolbox/graph_visualization": {
+          "visible": true,
+          "showOutlines": true
+        },
+        "/waypoints": {
+          "visible": true
+        },
+        "/global_costmap/costmap": {
+          "visible": true,
+          "colorMode": "costmap"
+        },
+        "/local_costmap/costmap": {
+          "visible": true,
+          "colorMode": "costmap"
+        },
+        "/map": {
+          "visible": true
+        },
+        "/plan": {
+          "visible": true,
+          "gradient": [
+            "#1cff35e8",
+            "#6b77ffb8"
+          ],
+          "lineWidth": 0.18
+        },
+        "/robot_description": {
+          "visible": true
+        },
+        "/pose": {
+          "visible": false
+        },
+        "/plan_smoothed": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "64a6fa36-7e81-4428-a50c-29c4a7beef77": {
+          "layerId": "foxglove.Grid",
+          "instanceId": "64a6fa36-7e81-4428-a50c-29c4a7beef77"
+        }
+      },
+      "cameraState": {
+        "perspective": true,
+        "distance": 11.974738784738886,
+        "phi": 17.53916289331851,
+        "thetaOffset": 37.656260141495544,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000,
+        "logDepth": false
+      },
+      "followMode": "follow-position",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#19181f",
+        "labelScaleFactor": 0.4,
+        "syncCamera": false
+      },
+      "transforms": {
+        "frame:back_left_wheel": {
+          "visible": false
+        },
+        "frame:back_right_wheel": {
+          "visible": false
+        },
+        "frame:front_left_wheel": {
+          "visible": false
+        },
+        "frame:front_right_wheel": {
+          "visible": false
+        },
+        "frame:gimbal_link": {
+          "visible": false
+        },
+        "frame:bottom_support_link": {
+          "visible": false
+        },
+        "frame:left_support_link": {
+          "visible": false
+        },
+        "frame:laser_frame_left": {
+          "visible": false
+        },
+        "frame:right_support_link": {
+          "visible": false
+        },
+        "frame:laser_frame_right": {
+          "visible": false
+        },
+        "frame:turret_shaft_link": {
+          "visible": false
+        },
+        "frame:turret_link": {
+          "visible": false
+        },
+        "frame:depth_camera_link": {
+          "visible": false
+        },
+        "frame:gun_shaft_link": {
+          "visible": false
+        },
+        "frame:imu_link": {
+          "visible": false
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {},
+      "followTf": "base_link",
+      "fixedFrame": "map"
+    },
+    "Plot!4hgv8oz": {
+      "paths": [
+        {
+          "value": "/imu.angular_velocity.x",
+          "enabled": true,
+          "color": "#cad660",
+          "id": "9a2c9801-8787-485d-bc61-bcc8e9a8c7ac"
+        },
+        {
+          "value": "/imu.angular_velocity.y",
+          "enabled": true,
+          "color": "#4e98e2",
+          "id": "c6766fc5-3c30-434b-9053-a6ae891934c2"
+        },
+        {
+          "value": "/imu.angular_velocity.z",
+          "enabled": true,
+          "color": "#f5774d",
+          "id": "acecf4ff-bac8-4afa-852a-a8c3cf0fc53b"
+        }
+      ],
+      "showLegend": false,
+      "foxglovePanelTitle": "/imu"
+    },
+    "Plot!1hr3ltd": {
+      "paths": [
+        {
+          "value": "/imu.linear_acceleration.x",
+          "enabled": true,
+          "color": "#f7df71",
+          "id": "b7697c1a-0dc2-492b-af36-a9809b4d6884"
+        },
+        {
+          "value": "/imu.linear_acceleration.y",
+          "enabled": true,
+          "color": "#5cd6a9",
+          "id": "d1e397bb-b381-49d1-91ad-458c74ea8915"
+        },
+        {
+          "value": "/imu.linear_acceleration.z",
+          "enabled": true,
+          "color": "#61cbff",
+          "id": "e233e4bd-1ef2-4468-bb99-bf52cb113d97"
+        }
+      ],
+      "showLegend": false,
+      "foxglovePanelTitle": "/imu"
+    },
+    "RawMessages!rtpjtw": {
+      "topicPath": "/imu",
+      "defaultExpanded": false
+    },
+    "Tab!17pspla": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Overview",
+          "layout": {
+            "direction": "column",
+            "first": {
+              "direction": "row",
+              "first": "3D!o96q30",
+              "second": {
+                "first": "Plot!4hgv8oz",
+                "second": "Plot!1hr3ltd",
+                "direction": "column"
+              },
+              "splitPercentage": 60
+            },
+            "second": "RawMessages!rtpjtw",
+            "splitPercentage": 80
+          }
+        }
+      ]
+    }
+  },
+  "layout": "Tab!17pspla",
+  "globalVariables": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "userNodes": {}
+}

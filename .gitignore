@@ -89,3 +89,7 @@ frames_*.pdf
 # Docs site (wiki is cloned/symlinked into ./wiki, see mkdocs.yml)
 wiki
 site/
+
+# Recorded bags (replay package)
+src/replay/bags/
+*.mcap
