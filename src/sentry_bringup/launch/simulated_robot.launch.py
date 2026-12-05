@@ -2,6 +2,7 @@ import os
 from launch import LaunchDescription
 from launch.actions import TimerAction
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
@@ -71,6 +72,26 @@ def generate_launch_description():
         'use_keepout',
         default_value='false',
         description='Enable arena keepout filter in navigation. Set true in the arena.'
+    )
+
+    record = LaunchConfiguration('record')
+    record_arg = DeclareLaunchArgument(
+        'record',
+        default_value='false',
+        description='Record a ros2 bag for this run.'
+    )
+
+    record_config = LaunchConfiguration('record_config')
+    record_config_arg = DeclareLaunchArgument(
+        'record_config',
+        default_value='sim',
+        description='Replay topic profile: replay/config/<record_config>.yaml'
+    )
+
+    recorder = IncludeLaunchDescription(
+        os.path.join(get_package_share_directory('replay'), 'launch', 'record.launch.py'),
+        launch_arguments={'config': record_config}.items(),
+        condition=IfCondition(record)
     )
 
     gazebo = IncludeLaunchDescription(
@@ -160,6 +181,9 @@ def generate_launch_description():
         center_x_arg,
         center_y_arg,
         use_keepout_arg,
+        record_arg,
+        record_config_arg,
+        recorder,
         gazebo,
         TimerAction(
             period=5.0,

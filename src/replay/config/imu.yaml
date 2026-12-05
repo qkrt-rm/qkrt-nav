@@ -1,0 +1,18 @@
+# imu.yaml: IMU calibration / covariance tuning.
+# Record with the robot COMPLETELY STILL (minutes for bias + noise, hours for Allan variance),
+# then export with scripts/bag_to_csv.py and analyze with scripts/imu_covariance.py.
+topics:
+  # IMU sources (both sensor_msgs/msg/Imu)
+  - /imu            # sim / onboard IMU
+  - /imu_comm_hub   # real robot IMU via comm hub (what the EKF uses as imu0)
+
+  # for comparing IMU against wheel odometry / fused estimate
+  - /odom
+  - /odometry/filtered
+
+  # frames (IMU mounting orientation) + sim time
+  - /tf
+  - /tf_static
+  - /clock
+
+  - /rosout

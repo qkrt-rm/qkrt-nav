@@ -1,0 +1,47 @@
+topics:
+  - /tf
+  - /tf_static
+  - /robot_description
+  - /joint_states
+
+  - /scan
+  - /scan_left
+  - /scan_right
+  - /imu
+  - /imu_comm_hub
+
+  - /odom
+  - /odometry/filtered
+
+  - /map
+  - /map_metadata
+
+  - /pose
+  - /slam_toolbox/graph_visualization
+  - /slam_toolbox/scan_visualization
+
+  - /amcl_pose
+  - /particle_cloud
+  - /initialpose
+
+  - /goal_pose
+  - /waypoints
+  - /unsmoothed_plan
+  - /plan
+  - /plan_smoothed
+  - /local_plan
+  - /cmd_vel
+  - /speed_limit
+  - /behavior_tree_log
+
+  - /global_costmap/costmap
+  - /local_costmap/costmap
+  - /global_costmap/published_footprint
+  - /local_costmap/published_footprint
+  - /costmap_filter_info
+
+  - /apriltag_pose
+  - /sentry_vision/tag_detections
+
+  - /diagnostics
+  - /rosout
